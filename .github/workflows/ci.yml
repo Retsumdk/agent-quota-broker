@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bunx tsc --noEmit
+
+      - name: Test
+        run: bun test
+
+      - name: Demo is byte-stable
+        run: |
+          bun -e 'import("./src/demo.ts").then(m=>{m.runDemo({out:(l)=>console.log(l)})})' > /tmp/demo-now.txt
+          diff -u src/demo-output.txt /tmp/demo-now.txt
+
+  node-install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install from the repo itself (prepare builds dist/)
+        run: |
+          npm install "$(pwd)" --no-audit --no-fund 2>/dev/null || npm install "file:$(pwd)" --no-audit --no-fund
+          node --input-type=module -e "
+            import('agent-quota-broker').then((m) => {
+              const { QuotaBroker, allocate } = m;
+              if (typeof allocate !== 'function') throw new Error('allocate missing');
+              const broker = new QuotaBroker('./ci-probe.jsonl');
+              const pool = broker.createPool({ resource: 'probe-tokens', budget: 100, policy: 'weighted', windowSeconds: 3600 });
+              broker.enroll(pool.id, { agentId: 'alpha', demand: 100 });
+              broker.enroll(pool.id, { agentId: 'beta', demand: 100 });
+              broker.grant(pool.id);
+              const view = broker.pool(pool.id);
+              const alpha = view.agents.find((a) => a.agentId === 'alpha');
+              if (!alpha || alpha.granted !== 50) throw new Error('expected alpha 50, got ' + (alpha && alpha.granted));
+              console.log('NODE_INSTALL_OK');
+            });
+          "

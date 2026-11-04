@@ -1,17 +1,50 @@
 {
   "name": "agent-quota-broker",
-  "description": "Fair quota broker for distributing model tokens, API calls, and execution budgets across competing agents",
+  "description": "Fair-share quota broker that splits shared budgets across competing AI agents with expiring leases and a hash-chained journal",
   "version": "1.0.0",
   "type": "module",
-  "scripts": {
-    "test": "bun test",
-    "build": "tsc"
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./engine": {
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.js"
+    },
+    "./allocation": {
+      "types": "./dist/alloc.d.ts",
+      "default": "./dist/alloc.js"
+    }
   },
-  "dependencies": {
-    "commander": "^11.1.0"
+  "bin": { "aqb": "./dist/cli-main.js" },
+  "files": ["dist", "src/demo-output.txt", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "test": "bun test",
+    "verify:demo": "bun -e 'import(\"./src/demo.ts\").then(m=>{m.runDemo({out:(l)=>console.log(l)})})' | diff -u src/demo-output.txt -"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": [
+    "ai-agents",
+    "agent",
+    "quota",
+    "fair-share",
+    "rate-limiting",
+    "budget",
+    "allocation",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Retsumdk/agent-quota-broker.git"
   },
   "devDependencies": {
-    "bun-types": "^1.0.0",
-    "typescript": "^5.3.0"
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3"
   }
 }

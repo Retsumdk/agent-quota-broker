@@ -1,0 +1,27 @@
+=== agent-quota-broker demo ===
+
+[1] created pool p_88ec14433c6d13
+    resource llm-tokens | budget 1000 | policy weighted | window 3600s
+[2] enrolled alpha (weight 2, demand 600), beta (weight 1, demand 600), gamma (weight 1, demand 100)
+[3] grant (weighted fair-share):
+    alpha: 600
+    beta: 300
+    gamma: 100
+    unallocated 0
+[4] drew leases:
+    l_6631e184654bf0: alpha reserved 400, expires 2026-01-01T00:10:04.000Z
+    l_07c40675ae641d: beta reserved 300, expires 2026-01-01T00:10:05.000Z
+    l_a6f9675c035d1b: gamma reserved 50, expires 2026-01-01T00:01:06.000Z (short ttl)
+[5] committed usage:
+    l_6631e184654bf0: used 380, released 20
+    l_07c40675ae641d: used 250, released 50
+[6] settle after window end:
+    expired idle leases released: l_a6f9675c035d1b (l_a6f9675c035d1b)
+    granted 1000 | drawn 750 | consumed 630 | released 120 | utilization 63%
+[7] same agents, different policies (in-memory comparison):
+    equal    -> alpha 450, beta 450, gamma 100 (unallocated 0)
+    weighted -> alpha 600, beta 300, gamma 100 (unallocated 0)
+    priority -> alpha 600, beta 400, gamma 0 (unallocated 0)
+[8] journal verified: 12 records, hash chain intact
+
+done.

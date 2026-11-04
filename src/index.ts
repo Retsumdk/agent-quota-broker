@@ -1,51 +1,63 @@
-#!/usr/bin/env bun
 /**
- * agent-quota-broker - Fair quota broker for distributing model tokens, API calls, and execution budgets across competing agents
- * Built by Retsumdk
+ * agent-quota-broker — fair quota broker for distributing model tokens, API
+ * calls, and execution budgets across competing agents.
  */
 
-import { Command } from "commander";
-import { existsSync, readFileSync } from "fs";
-import { join } from "path";
-
-interface Config {
-  apiKey?: string;
-  baseUrl: string;
-  timeout: number;
-  retries: number;
-}
-
-const DEFAULTS: Config = {
-  baseUrl: "https://api.example.com",
-  timeout: 30000,
-  retries: 3,
-};
-
-function loadConfig(): Config {
-  const cfgPath = join(process.cwd(), "config.json");
-  if (existsSync(cfgPath)) {
-    try {
-      return { ...DEFAULTS, ...JSON.parse(readFileSync(cfgPath, "utf-8")) };
-    } catch { /* ignore */ }
-  }
-  return { ...DEFAULTS };
-}
-
-async function main(cfg: Config) {
-  console.log(`[${name}] Connected to ${cfg.baseUrl}`);
-  console.log(`[${name}] Timeout: ${cfg.timeout}ms | Retries: ${cfg.retries}`);
-  // TODO: implement your logic here
-  console.log(`[${name}] Done.`);
-}
-
-const program = new Command();
-program.name("agent-quota-broker").description("Fair quota broker for distributing model tokens, API calls, and execution budgets across competing agents").version("1.0.0")
-  .option("-c, --config <path>", "Config file path", "config.json")
-  .option("-v, --verbose", "Verbose mode")
-  .action(async (opts) => {
-    const cfg = loadConfig();
-    if (opts.verbose) console.log("Verbose mode on");
-    try { await main(cfg); }
-    catch (e) { console.error(`Error: ${e}`); process.exit(1); }
-  });
-program.parse(process.argv);
+export {
+  allocate,
+  allocateFairShare,
+  allocatePriority,
+  isPolicy,
+  type Policy,
+  type Demand,
+  type Allocation,
+  type AllocationResult,
+} from "./alloc.js";
+export {
+  QuotaStore,
+  StoreError,
+  GENESIS,
+  type PoolPolicy,
+  type PoolRecord,
+  type EnrollRecord,
+  type GrantRecord,
+  type DrawRecord,
+  type UsageRecord,
+  type ReleaseRecord,
+  type SettleRecord,
+  type SettleReport,
+  type QuotaRecord,
+  type StoredRecord,
+} from "./store.js";
+export {
+  QuotaBroker,
+  NotFoundError,
+  ValidationError,
+  type CreatePoolInput,
+  type Pool,
+  type Enrollment,
+  type Lease,
+  type WindowReport,
+  type SettleResult,
+  type AgentView,
+  type LeaseView,
+  type PoolView,
+} from "./engine.js";
+export { deriveId, type IdPrefix } from "./ids.js";
+export { startServer, type ServerOptions } from "./server.js";
+export {
+  EXIT_OK,
+  EXIT_USAGE,
+  EXIT_NOT_FOUND,
+  EXIT_VALIDATION,
+  EXIT_STORE,
+  USAGE,
+  COMMAND_FLAGS,
+  COMMANDS,
+  parseArgs,
+  runCommand,
+  exitCodeFor,
+  type CliIo,
+  type ParsedArgs,
+} from "./cli.js";
+export { runDemo, type DemoOptions } from "./demo.js";
